@@ -54,9 +54,6 @@
   --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 
-  --color-ds-brand: hsl(var(--ds-brand));
-  --color-ds-brand-foreground: hsl(var(--ds-brand-foreground));
-
   --font-sans: var(--app-font-sans);
   --font-serif: var(--app-font-serif);
   --font-mono: var(--app-font-mono);
@@ -67,55 +64,53 @@
   --radius-xl: calc(var(--radius) + 8px);
 }
 
-/* Synology DSM 7 inspired theme */
+/* ─── Light theme ────────────────────────────────────── */
 :root {
-  --background: 214 32% 94%;
-  --foreground: 220 20% 18%;
-  --border: 214 20% 88%;
+  --background: 210 20% 96%;
+  --foreground: 222 25% 12%;
+  --border: 214 15% 88%;
   --input: 0 0% 100%;
-  --ring: 207 100% 45%;
+  --ring: 213 100% 47%;
 
   --card: 0 0% 100%;
-  --card-foreground: 220 20% 18%;
-  --card-border: 214 20% 90%;
+  --card-foreground: 222 25% 12%;
+  --card-border: 214 15% 90%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 220 20% 18%;
-  --popover-border: 214 20% 88%;
+  --popover-foreground: 222 25% 12%;
+  --popover-border: 214 15% 88%;
 
-  --primary: 207 100% 45%;
+  --primary: 213 100% 47%;
   --primary-foreground: 0 0% 100%;
-  --primary-border: 207 100% 38%;
+  --primary-border: 213 100% 40%;
 
-  --secondary: 214 25% 96%;
-  --secondary-foreground: 220 15% 30%;
-  --secondary-border: 214 20% 90%;
+  --secondary: 210 15% 94%;
+  --secondary-foreground: 222 15% 35%;
+  --secondary-border: 210 15% 88%;
 
-  --muted: 214 25% 96%;
-  --muted-foreground: 220 10% 46%;
-  --muted-border: 214 20% 90%;
+  --muted: 210 15% 93%;
+  --muted-foreground: 220 10% 48%;
+  --muted-border: 210 15% 88%;
 
-  --accent: 207 90% 96%;
-  --accent-foreground: 207 100% 38%;
-  --accent-border: 207 60% 88%;
+  --accent: 213 90% 95%;
+  --accent-foreground: 213 100% 40%;
+  --accent-border: 213 60% 86%;
 
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
   --destructive-border: 0 72% 44%;
 
-  --ds-brand: 207 100% 45%;
-  --ds-brand-foreground: 0 0% 100%;
+  /* Sidebar — pure white in light mode */
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 222 20% 40%;
+  --sidebar-border: 214 15% 90%;
+  --sidebar-primary: 213 100% 47%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 210 15% 95%;
+  --sidebar-accent-foreground: 222 25% 12%;
+  --sidebar-ring: 213 100% 47%;
 
-  --sidebar: 214 30% 97%;
-  --sidebar-foreground: 220 15% 28%;
-  --sidebar-border: 214 20% 90%;
-  --sidebar-primary: 207 90% 95%;
-  --sidebar-primary-foreground: 207 100% 40%;
-  --sidebar-accent: 214 25% 94%;
-  --sidebar-accent-foreground: 220 20% 18%;
-  --sidebar-ring: 207 100% 45%;
-
-  --chart-1: 207 100% 45%;
+  --chart-1: 213 100% 47%;
   --chart-2: 168 76% 42%;
   --chart-3: 38 92% 50%;
   --chart-4: 280 65% 55%;
@@ -127,53 +122,54 @@
   --radius: 0.5rem;
 }
 
+/* ─── Dark theme ─────────────────────────────────────── */
 .dark {
-  --background: 220 15% 10%;
-  --foreground: 214 20% 92%;
-  --border: 220 12% 22%;
-  --input: 220 12% 16%;
-  --ring: 207 100% 50%;
+  --background: 222 18% 11%;
+  --foreground: 215 20% 90%;
+  --border: 222 15% 20%;
+  --input: 222 18% 15%;
+  --ring: 213 100% 55%;
 
-  --card: 220 14% 13%;
-  --card-foreground: 214 20% 92%;
-  --card-border: 220 12% 20%;
+  --card: 222 18% 14%;
+  --card-foreground: 215 20% 90%;
+  --card-border: 222 15% 20%;
 
-  --popover: 220 14% 13%;
-  --popover-foreground: 214 20% 92%;
-  --popover-border: 220 12% 22%;
+  --popover: 222 18% 14%;
+  --popover-foreground: 215 20% 90%;
+  --popover-border: 222 15% 22%;
 
-  --primary: 207 100% 50%;
+  --primary: 213 100% 55%;
   --primary-foreground: 0 0% 100%;
-  --primary-border: 207 100% 42%;
+  --primary-border: 213 100% 46%;
 
-  --secondary: 220 12% 18%;
-  --secondary-foreground: 214 15% 85%;
-  --secondary-border: 220 12% 24%;
+  --secondary: 222 15% 18%;
+  --secondary-foreground: 215 15% 80%;
+  --secondary-border: 222 15% 24%;
 
-  --muted: 220 12% 16%;
-  --muted-foreground: 214 10% 58%;
-  --muted-border: 220 12% 22%;
+  --muted: 222 15% 16%;
+  --muted-foreground: 215 12% 52%;
+  --muted-border: 222 15% 22%;
 
-  --accent: 207 50% 18%;
-  --accent-foreground: 207 90% 75%;
-  --accent-border: 207 40% 28%;
+  --accent: 213 45% 20%;
+  --accent-foreground: 213 90% 78%;
+  --accent-border: 213 40% 30%;
 
   --destructive: 0 62% 50%;
   --destructive-foreground: 0 0% 100%;
 
-  --sidebar: 220 14% 11%;
-  --sidebar-foreground: 214 15% 88%;
-  --sidebar-border: 220 12% 18%;
-  --sidebar-primary: 207 60% 20%;
-  --sidebar-primary-foreground: 207 90% 80%;
-  --sidebar-accent: 220 12% 16%;
-  --sidebar-accent-foreground: 214 15% 90%;
+  /* Sidebar — pure near-black in dark mode */
+  --sidebar: 222 18% 9%;
+  --sidebar-foreground: 215 15% 60%;
+  --sidebar-border: 222 15% 16%;
+  --sidebar-primary: 213 100% 55%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 222 15% 15%;
+  --sidebar-accent-foreground: 215 20% 90%;
+  --sidebar-ring: 213 100% 55%;
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
+  * { @apply border-border; }
   body {
     @apply font-sans bg-background text-foreground antialiased;
     font-size: 14px;
@@ -181,142 +177,96 @@
   }
 }
 
-/* App shell — flat neutral (no blue outer) */
-.ds-shell {
-  @apply min-h-screen flex flex-col bg-background;
+/* ─── App Shell ─────────────────────────────────────── */
+.nas-shell { @apply min-h-screen flex flex-col bg-background; }
+.nas-window { @apply flex flex-col flex-1 min-h-0 overflow-hidden; }
+
+/* ─── Title bar ─────────────────────────────────────── */
+.nas-titlebar {
+  @apply h-12 flex items-center px-5 gap-3 bg-card border-b border-border flex-shrink-0;
 }
 
-.ds-window {
-  @apply flex flex-col flex-1 min-h-0 bg-card border-0 shadow-none overflow-hidden;
+/* ─── Sidebar ────────────────────────────────────────── */
+.nas-sidebar {
+  @apply w-56 flex-shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col overflow-y-auto;
 }
 
-.ds-titlebar {
-  @apply h-12 flex items-center px-4 gap-3 bg-card border-b border-border flex-shrink-0;
+.nas-sidebar-logo {
+  @apply flex items-center gap-2.5 px-4 py-4 border-b border-sidebar-border;
 }
 
-.ds-sidebar {
-  @apply w-[220px] flex-shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col py-3 px-2;
+.nas-nav-section { @apply px-3 pt-4 pb-1; }
+
+.nas-nav-label {
+  @apply text-[10px] font-bold uppercase tracking-widest text-sidebar-foreground/40 px-2 mb-1;
 }
 
-.ds-nav-item {
-  @apply flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-sidebar-foreground transition-all duration-150;
+.nas-nav-item {
+  @apply flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium text-sidebar-foreground transition-all duration-150 cursor-pointer;
+}
+.nas-nav-item:hover { @apply bg-sidebar-accent text-sidebar-accent-foreground; }
+.nas-nav-active { @apply bg-primary/10 text-primary font-semibold; }
+
+/* ─── Content area ───────────────────────────────────── */
+.nas-topbar { @apply h-11 flex items-center justify-between px-6 border-b border-border bg-card flex-shrink-0; }
+.nas-content { @apply flex-1 overflow-auto bg-background p-5; }
+.nas-page-title { @apply text-[15px] font-semibold text-foreground tracking-tight; }
+
+/* ─── Cards / Panels ─────────────────────────────────── */
+.nas-card { @apply bg-card rounded-xl border border-card-border shadow-sm; }
+.nas-card-header { @apply flex items-center justify-between px-5 py-3.5 border-b border-border/70; }
+.nas-card-title { @apply text-[13px] font-semibold text-foreground flex items-center gap-2; }
+.nas-card-body { @apply p-5; }
+
+/* ─── Stat tiles ─────────────────────────────────────── */
+.nas-stat { @apply bg-card rounded-xl border border-card-border shadow-sm p-4 flex flex-col gap-2.5; }
+
+/* ─── Icon circles ───────────────────────────────────── */
+.nas-icon        { @apply h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0; }
+.nas-icon-blue   { @apply h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 bg-sky-100 text-sky-600 dark:bg-sky-900/40 dark:text-sky-400; }
+.nas-icon-green  { @apply h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400; }
+.nas-icon-orange { @apply h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400; }
+.nas-icon-purple { @apply h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 bg-violet-100 text-violet-600 dark:bg-violet-900/40 dark:text-violet-400; }
+.nas-icon-red    { @apply h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400; }
+.nas-icon-slate  { @apply h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400; }
+
+/* Backward compat aliases */
+.ds-icon-circle { @apply h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0; }
+.ds-icon-blue   { @apply h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 bg-sky-100 text-sky-600 dark:bg-sky-900/40 dark:text-sky-400; }
+.ds-icon-green  { @apply h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400; }
+.ds-icon-orange { @apply h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400; }
+.ds-icon-purple { @apply h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 bg-violet-100 text-violet-600 dark:bg-violet-900/40 dark:text-violet-400; }
+.ds-icon-red    { @apply h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400; }
+
+/* ─── Setting rows ───────────────────────────────────── */
+.nas-setting-row { @apply flex items-center justify-between gap-4 py-3.5 border-b border-border/50 last:border-0; }
+
+/* ─── Filter bar ─────────────────────────────────────── */
+.nas-filter-bar { @apply inline-flex items-center gap-0.5 p-1 bg-muted rounded-lg; }
+.nas-filter-btn { @apply h-7 px-3 text-[12px] font-medium rounded-md transition-all; }
+.nas-filter-active { @apply bg-card text-foreground shadow-sm; }
+.nas-filter-inactive { @apply text-muted-foreground hover:text-foreground; }
+
+/* ─── Activity rows ──────────────────────────────────── */
+.nas-activity-row { @apply flex items-start gap-3 px-4 py-3 border-b border-border/40 last:border-0 hover:bg-muted/30 transition-colors; }
+
+/* ─── Login — bright ─────────────────────────────────── */
+.nas-login-bg {
+  background: linear-gradient(145deg, hsl(210, 40%, 96%) 0%, hsl(213, 60%, 92%) 100%);
+}
+.dark .nas-login-bg {
+  background: linear-gradient(145deg, hsl(222, 25%, 10%) 0%, hsl(213, 40%, 14%) 100%);
 }
 
-.ds-nav-item:hover {
-  @apply bg-sidebar-accent;
-}
+/* ─── Detail rows ────────────────────────────────────── */
+.nas-detail-label { @apply text-[11px] font-semibold uppercase tracking-wider text-muted-foreground; }
+.nas-detail-value { @apply text-[13px] font-medium text-foreground font-mono; }
 
-.ds-nav-active {
-  @apply bg-sidebar-primary text-sidebar-primary-foreground shadow-sm;
-}
+/* ─── Disk card ──────────────────────────────────────── */
+.nas-disk-card { @apply bg-card rounded-xl border border-card-border p-4 flex flex-col gap-3 hover:shadow-md transition-shadow; }
 
-.ds-content {
-  @apply flex-1 overflow-auto bg-[#f8f9fb] dark:bg-background p-5;
-}
-
-.ds-page-title {
-  @apply text-lg font-semibold text-foreground tracking-tight;
-}
-
-.ds-page-desc {
-  @apply text-[13px] text-muted-foreground leading-relaxed;
-}
-
-.ds-widget {
-  @apply bg-card rounded-xl border border-card-border shadow-sm hover:shadow-md transition-shadow;
-}
-
-.ds-widget-header {
-  @apply flex items-center justify-between px-4 py-3 border-b border-border/60;
-}
-
-.ds-widget-title {
-  @apply text-[14px] font-semibold text-foreground flex items-center gap-2;
-}
-
-.ds-widget-body {
-  @apply p-4;
-}
-
-.ds-stat-card {
-  @apply bg-card rounded-xl border border-card-border shadow-sm hover:shadow-md transition-shadow p-4 flex flex-col gap-3;
-}
-
-.ds-icon-circle {
-  @apply h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0;
-}
-
-.ds-icon-blue { @apply bg-sky-100 text-sky-600; }
-.ds-icon-green { @apply bg-emerald-100 text-emerald-600; }
-.ds-icon-orange { @apply bg-amber-100 text-amber-600; }
-.ds-icon-purple { @apply bg-violet-100 text-violet-600; }
-.ds-icon-red { @apply bg-red-100 text-red-600; }
-
-.ds-empty {
-  @apply text-center py-14 px-6 rounded-xl border border-dashed border-border bg-muted/30;
-}
-
-.ds-info-banner {
-  @apply flex items-start gap-3 rounded-xl border border-primary/15 bg-accent/80 px-4 py-3.5;
-}
-
-.ds-kpi {
-  @apply flex flex-col gap-1 p-4 rounded-xl border bg-card;
-}
-
-.ds-kpi-success { @apply border-emerald-200 bg-emerald-50/80; }
-.ds-kpi-danger { @apply border-red-200 bg-red-50/80; }
-.ds-kpi-info { @apply border-sky-200 bg-sky-50/80; }
-.ds-kpi-neutral { @apply border-border bg-muted/40; }
-
-.ds-activity-row {
-  @apply flex items-start gap-3 p-3 rounded-xl bg-muted/40 hover:bg-muted/70 transition-colors;
-}
-
-.ds-setting-row {
-  @apply flex items-center justify-between gap-4 py-3 border-b border-border/50 last:border-0;
-}
-
-.ds-filter-bar {
-  @apply inline-flex items-center gap-1 p-1 bg-muted rounded-xl;
-}
-
-.ds-filter-btn {
-  @apply h-8 px-3.5 text-[12px] font-medium rounded-lg transition-all;
-}
-
-.ds-filter-active {
-  @apply bg-card text-primary shadow-sm;
-}
-
-.ds-filter-inactive {
-  @apply text-muted-foreground hover:text-foreground hover:bg-card/60;
-}
-
-.ds-login-bg {
-  @apply bg-muted/50;
-}
-
-.ds-detail-grid {
-  @apply grid gap-x-6 gap-y-3 sm:grid-cols-2;
-}
-
-.ds-detail-row {
-  @apply flex flex-col gap-0.5 py-2 border-b border-border/40 last:border-0;
-}
-
-.ds-detail-label {
-  @apply text-[11px] font-semibold uppercase tracking-wide text-muted-foreground;
-}
-
-.ds-detail-value {
-  @apply text-[13px] font-medium text-foreground font-mono;
-}
-
-.ds-health-ok {
-  @apply inline-flex items-center gap-1.5 text-emerald-600 text-[12px] font-medium;
-}
-
-.ds-health-warn {
-  @apply inline-flex items-center gap-1.5 text-amber-600 text-[12px] font-medium;
-}
+/* ─── Proxmox compat ─────────────────────────────────── */
+.ds-widget        { @apply bg-card rounded-xl border border-card-border shadow-sm; }
+.ds-widget-header { @apply flex items-center justify-between px-5 py-3.5 border-b border-border/70; }
+.ds-widget-title  { @apply text-[13px] font-semibold text-foreground flex items-center gap-2; }
+.ds-widget-body   { @apply p-5; }

@@ -8,6 +8,7 @@ import {
 } from "@workspace/api-zod";
 import { executeBackupJob } from "../lib/backup-runner";
 import { nextCronRun } from "../lib/cron";
+import { Client as SshClient } from "ssh2";
 
 const router = Router();
 
@@ -41,6 +42,63 @@ function pickCredentialFields(data: {
   }
   return fields;
 }
+
+/* ── SSH/SFTP directory browser ─────────────────────────── */
+router.post("/ssh-browse", async (req, res) => {
+  const { host, port = 22, username, password, path: browsePath = "/" } = req.body as {
+    host?: string; port?: number; username?: string; password?: string; path?: string;
+  };
+
+  if (!host || !username) {
+    return res.status(400).json({ ok: false, error: "host and username are required" });
+  }
+
+  const conn = new SshClient();
+  const timeout = setTimeout(() => {
+    conn.end();
+    if (!res.headersSent) {
+      res.json({ ok: false, error: "Connection timed out (10s)" });
+    }
+  }, 10_000);
+
+  conn.on("ready", () => {
+    conn.exec(`ls -1p "${browsePath.replace(/"/g, '\\"')}" 2>/dev/null | grep '/$' | head -60`, (err, stream) => {
+      if (err) {
+        clearTimeout(timeout);
+        conn.end();
+        return res.json({ ok: false, error: String(err.message) });
+      }
+      let out = "";
+      stream.on("data", (chunk: Buffer) => { out += chunk.toString(); });
+      stream.stderr.on("data", () => {});
+      stream.on("close", () => {
+        clearTimeout(timeout);
+        conn.end();
+        const dirs = out
+          .split("\n")
+          .map((l) => l.replace(/\/$/, "").trim())
+          .filter(Boolean)
+          .map((name) => `${browsePath.replace(/\/$/, "")}/${name}`);
+        res.json({ ok: true, paths: dirs });
+      });
+    });
+  });
+
+  conn.on("error", (err) => {
+    clearTimeout(timeout);
+    if (!res.headersSent) {
+      res.json({ ok: false, error: err.message ?? String(err) });
+    }
+  });
+
+  conn.connect({
+    host,
+    port: Number(port),
+    username,
+    password: password ?? undefined,
+    readyTimeout: 8000,
+  });
+});
 
 router.get("/summary", async (req, res) => {
   try {
