@@ -505,6 +505,82 @@ export interface LogEntry {
   details?: string | null;
 }
 
+export interface SystemVolume {
+  device: string;
+  mountPoint: string;
+  fsType: string;
+  totalBytes: number;
+  usedBytes: number;
+  freeBytes: number;
+  /** @nullable */
+  label?: string | null;
+}
+
+export interface ProxmoxNode {
+  id: number;
+  name: string;
+  host: string;
+  port: number;
+  username: string;
+  tokenId: string;
+  enabled: boolean;
+  verifySSL: boolean;
+  /** @nullable */
+  lastSyncAt?: string | null;
+  createdAt: string;
+}
+
+export interface ProxmoxNodeInput {
+  name: string;
+  host: string;
+  port?: number;
+  username: string;
+  tokenId: string;
+  tokenSecret: string;
+  enabled?: boolean;
+  verifySSL?: boolean;
+}
+
+export interface ProxmoxNodeUpdate {
+  name?: string;
+  host?: string;
+  port?: number;
+  username?: string;
+  tokenId?: string;
+  tokenSecret?: string;
+  enabled?: boolean;
+  verifySSL?: boolean;
+}
+
+export type ProxmoxBackupVmType = typeof ProxmoxBackupVmType[keyof typeof ProxmoxBackupVmType];
+
+
+export const ProxmoxBackupVmType = {
+  qemu: 'qemu',
+  lxc: 'lxc',
+} as const;
+
+export interface ProxmoxBackup {
+  id: number;
+  nodeId: number;
+  vmId: number;
+  vmName: string;
+  vmType: ProxmoxBackupVmType;
+  volid: string;
+  storage: string;
+  size: number;
+  backupAt: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface ProxmoxSyncResult {
+  added: number;
+  total: number;
+  /** @nullable */
+  error?: string | null;
+}
+
 export type ListLogsParams = {
 level?: ListLogsLevel;
 limit?: number;

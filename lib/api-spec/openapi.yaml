@@ -27,6 +27,8 @@ tags:
     description: Network interface info
   - name: logs
     description: System logs
+  - name: proxmox
+    description: Proxmox VE backup management
 
 paths:
   /healthz:
@@ -573,6 +575,131 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/NetworkInterface"
+
+  /volumes/system:
+    get:
+      operationId: getSystemVolumes
+      tags: [volumes]
+      summary: Get real-time disk info from host OS
+      responses:
+        "200":
+          description: System disk info
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SystemVolume"
+
+  /proxmox/nodes:
+    get:
+      operationId: listProxmoxNodes
+      tags: [proxmox]
+      summary: List configured Proxmox nodes
+      responses:
+        "200":
+          description: List of Proxmox nodes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProxmoxNode"
+    post:
+      operationId: createProxmoxNode
+      tags: [proxmox]
+      summary: Add a Proxmox node
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProxmoxNodeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProxmoxNode"
+
+  /proxmox/nodes/{id}:
+    patch:
+      operationId: updateProxmoxNode
+      tags: [proxmox]
+      summary: Update Proxmox node
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProxmoxNodeUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProxmoxNode"
+    delete:
+      operationId: deleteProxmoxNode
+      tags: [proxmox]
+      summary: Delete Proxmox node
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /proxmox/nodes/{id}/sync:
+    post:
+      operationId: syncProxmoxNode
+      tags: [proxmox]
+      summary: Sync backups from a Proxmox node
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sync result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProxmoxSyncResult"
+
+  /proxmox/nodes/{id}/backups:
+    get:
+      operationId: listNodeProxmoxBackups
+      tags: [proxmox]
+      summary: List cached backups for a Proxmox node
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Backup list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProxmoxBackup"
 
   /logs:
     get:
@@ -1170,4 +1297,126 @@ components:
         timestamp:
           type: string
         details:
+          type: ["string", "null"]
+
+    SystemVolume:
+      type: object
+      required: [device, mountPoint, fsType, totalBytes, usedBytes, freeBytes]
+      properties:
+        device:
+          type: string
+        mountPoint:
+          type: string
+        fsType:
+          type: string
+        totalBytes:
+          type: integer
+        usedBytes:
+          type: integer
+        freeBytes:
+          type: integer
+        label:
+          type: ["string", "null"]
+
+    ProxmoxNode:
+      type: object
+      required: [id, name, host, port, username, tokenId, enabled, verifySSL, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        host:
+          type: string
+        port:
+          type: integer
+        username:
+          type: string
+        tokenId:
+          type: string
+        enabled:
+          type: boolean
+        verifySSL:
+          type: boolean
+        lastSyncAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ProxmoxNodeInput:
+      type: object
+      required: [name, host, username, tokenId, tokenSecret]
+      properties:
+        name:
+          type: string
+        host:
+          type: string
+        port:
+          type: integer
+        username:
+          type: string
+        tokenId:
+          type: string
+        tokenSecret:
+          type: string
+        enabled:
+          type: boolean
+        verifySSL:
+          type: boolean
+
+    ProxmoxNodeUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        host:
+          type: string
+        port:
+          type: integer
+        username:
+          type: string
+        tokenId:
+          type: string
+        tokenSecret:
+          type: string
+        enabled:
+          type: boolean
+        verifySSL:
+          type: boolean
+
+    ProxmoxBackup:
+      type: object
+      required: [id, nodeId, vmId, vmName, vmType, volid, storage, size, backupAt]
+      properties:
+        id:
+          type: integer
+        nodeId:
+          type: integer
+        vmId:
+          type: integer
+        vmName:
+          type: string
+        vmType:
+          type: string
+          enum: [qemu, lxc]
+        volid:
+          type: string
+        storage:
+          type: string
+        size:
+          type: integer
+        backupAt:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    ProxmoxSyncResult:
+      type: object
+      required: [added, total]
+      properties:
+        added:
+          type: integer
+        total:
+          type: integer
+        error:
           type: ["string", "null"]

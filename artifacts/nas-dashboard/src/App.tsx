@@ -9,6 +9,7 @@ import Users from "@/pages/users";
 import Groups from "@/pages/groups";
 import Volumes from "@/pages/volumes";
 import Backups from "@/pages/backups";
+import Proxmox from "@/pages/proxmox";
 import Protocols from "@/pages/protocols";
 import Network from "@/pages/network";
 import Logs from "@/pages/logs";
@@ -25,6 +26,7 @@ function Router() {
         <Route path="/groups" component={Groups} />
         <Route path="/volumes" component={Volumes} />
         <Route path="/backups" component={Backups} />
+        <Route path="/proxmox" component={Proxmox} />
         <Route path="/protocols" component={Protocols} />
         <Route path="/network" component={Network} />
         <Route path="/logs" component={Logs} />

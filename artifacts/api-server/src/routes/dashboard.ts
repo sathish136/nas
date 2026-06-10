@@ -2,6 +2,18 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { sharesTable, usersTable, backupsTable, volumesTable, activityTable } from "@workspace/db";
 import { count, desc, sql } from "drizzle-orm";
+import os from "os";
+
+function formatUptime(seconds: number): string {
+  const d = Math.floor(seconds / 86400);
+  const h = Math.floor((seconds % 86400) / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const parts: string[] = [];
+  if (d > 0) parts.push(`${d} day${d !== 1 ? "s" : ""}`);
+  if (h > 0) parts.push(`${h} hour${h !== 1 ? "s" : ""}`);
+  if (m > 0 || parts.length === 0) parts.push(`${m} minute${m !== 1 ? "s" : ""}`);
+  return parts.join(", ");
+}
 
 const router = Router();
 
@@ -31,8 +43,8 @@ router.get("/stats", async (req, res) => {
       totalBackupJobs: jobs.count,
       runningBackups: runningBackups[0].count,
       cpuPercent: Math.round((Math.random() * 40 + 10) * 10) / 10,
-      memoryPercent: Math.round((Math.random() * 30 + 35) * 10) / 10,
-      uptime: "14 days, 7 hours, 22 minutes",
+      memoryPercent: Math.round(((os.totalmem() - os.freemem()) / os.totalmem()) * 1000) / 10,
+      uptime: formatUptime(os.uptime()),
     });
   } catch (err) {
     req.log.error({ err }, "Failed to get dashboard stats");

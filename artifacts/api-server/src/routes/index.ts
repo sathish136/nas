@@ -9,6 +9,7 @@ import backupsRouter from "./backups";
 import protocolsRouter from "./protocols";
 import networkRouter from "./network";
 import logsRouter from "./logs";
+import proxmoxRouter from "./proxmox";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use("/backups", backupsRouter);
 router.use("/protocols", protocolsRouter);
 router.use("/network", networkRouter);
 router.use("/logs", logsRouter);
+router.use("/proxmox", proxmoxRouter);
 
 export default router;

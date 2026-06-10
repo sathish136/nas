@@ -40,11 +40,17 @@ import type {
   NetworkInterface,
   NfsConfig,
   NfsConfigUpdate,
+  ProxmoxBackup,
+  ProxmoxNode,
+  ProxmoxNodeInput,
+  ProxmoxNodeUpdate,
+  ProxmoxSyncResult,
   Share,
   ShareInput,
   ShareUpdate,
   SmbConfig,
   SmbConfigUpdate,
+  SystemVolume,
   Volume
 } from './api.schemas';
 
@@ -2492,6 +2498,520 @@ export function useListNetworkInterfaces<TData = Awaited<ReturnType<typeof listN
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListNetworkInterfacesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetSystemVolumesUrl = () => {
+
+
+
+
+  return `/api/volumes/system`
+}
+
+/**
+ * @summary Get real-time disk info from host OS
+ */
+export const getSystemVolumes = async ( options?: RequestInit): Promise<SystemVolume[]> => {
+
+  return customFetch<SystemVolume[]>(getGetSystemVolumesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSystemVolumesQueryKey = () => {
+    return [
+    `/api/volumes/system`
+    ] as const;
+    }
+
+
+export const getGetSystemVolumesQueryOptions = <TData = Awaited<ReturnType<typeof getSystemVolumes>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSystemVolumes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSystemVolumesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSystemVolumes>>> = ({ signal }) => getSystemVolumes({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSystemVolumes>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSystemVolumesQueryResult = NonNullable<Awaited<ReturnType<typeof getSystemVolumes>>>
+export type GetSystemVolumesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get real-time disk info from host OS
+ */
+
+export function useGetSystemVolumes<TData = Awaited<ReturnType<typeof getSystemVolumes>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSystemVolumes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSystemVolumesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListProxmoxNodesUrl = () => {
+
+
+
+
+  return `/api/proxmox/nodes`
+}
+
+/**
+ * @summary List configured Proxmox nodes
+ */
+export const listProxmoxNodes = async ( options?: RequestInit): Promise<ProxmoxNode[]> => {
+
+  return customFetch<ProxmoxNode[]>(getListProxmoxNodesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListProxmoxNodesQueryKey = () => {
+    return [
+    `/api/proxmox/nodes`
+    ] as const;
+    }
+
+
+export const getListProxmoxNodesQueryOptions = <TData = Awaited<ReturnType<typeof listProxmoxNodes>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listProxmoxNodes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListProxmoxNodesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listProxmoxNodes>>> = ({ signal }) => listProxmoxNodes({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listProxmoxNodes>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListProxmoxNodesQueryResult = NonNullable<Awaited<ReturnType<typeof listProxmoxNodes>>>
+export type ListProxmoxNodesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List configured Proxmox nodes
+ */
+
+export function useListProxmoxNodes<TData = Awaited<ReturnType<typeof listProxmoxNodes>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listProxmoxNodes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListProxmoxNodesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateProxmoxNodeUrl = () => {
+
+
+
+
+  return `/api/proxmox/nodes`
+}
+
+/**
+ * @summary Add a Proxmox node
+ */
+export const createProxmoxNode = async (proxmoxNodeInput: ProxmoxNodeInput, options?: RequestInit): Promise<ProxmoxNode> => {
+
+  return customFetch<ProxmoxNode>(getCreateProxmoxNodeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      proxmoxNodeInput,)
+  }
+);}
+
+
+
+
+export const getCreateProxmoxNodeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProxmoxNode>>, TError,{data: BodyType<ProxmoxNodeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createProxmoxNode>>, TError,{data: BodyType<ProxmoxNodeInput>}, TContext> => {
+
+const mutationKey = ['createProxmoxNode'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createProxmoxNode>>, {data: BodyType<ProxmoxNodeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createProxmoxNode(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateProxmoxNodeMutationResult = NonNullable<Awaited<ReturnType<typeof createProxmoxNode>>>
+    export type CreateProxmoxNodeMutationBody = BodyType<ProxmoxNodeInput>
+    export type CreateProxmoxNodeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Add a Proxmox node
+ */
+export const useCreateProxmoxNode = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProxmoxNode>>, TError,{data: BodyType<ProxmoxNodeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createProxmoxNode>>,
+        TError,
+        {data: BodyType<ProxmoxNodeInput>},
+        TContext
+      > => {
+      return useMutation(getCreateProxmoxNodeMutationOptions(options));
+    }
+
+export const getUpdateProxmoxNodeUrl = (id: number,) => {
+
+
+
+
+  return `/api/proxmox/nodes/${id}`
+}
+
+/**
+ * @summary Update Proxmox node
+ */
+export const updateProxmoxNode = async (id: number,
+    proxmoxNodeUpdate: ProxmoxNodeUpdate, options?: RequestInit): Promise<ProxmoxNode> => {
+
+  return customFetch<ProxmoxNode>(getUpdateProxmoxNodeUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      proxmoxNodeUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateProxmoxNodeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProxmoxNode>>, TError,{id: number;data: BodyType<ProxmoxNodeUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateProxmoxNode>>, TError,{id: number;data: BodyType<ProxmoxNodeUpdate>}, TContext> => {
+
+const mutationKey = ['updateProxmoxNode'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateProxmoxNode>>, {id: number;data: BodyType<ProxmoxNodeUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateProxmoxNode(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateProxmoxNodeMutationResult = NonNullable<Awaited<ReturnType<typeof updateProxmoxNode>>>
+    export type UpdateProxmoxNodeMutationBody = BodyType<ProxmoxNodeUpdate>
+    export type UpdateProxmoxNodeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update Proxmox node
+ */
+export const useUpdateProxmoxNode = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProxmoxNode>>, TError,{id: number;data: BodyType<ProxmoxNodeUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateProxmoxNode>>,
+        TError,
+        {id: number;data: BodyType<ProxmoxNodeUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateProxmoxNodeMutationOptions(options));
+    }
+
+export const getDeleteProxmoxNodeUrl = (id: number,) => {
+
+
+
+
+  return `/api/proxmox/nodes/${id}`
+}
+
+/**
+ * @summary Delete Proxmox node
+ */
+export const deleteProxmoxNode = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteProxmoxNodeUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteProxmoxNodeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteProxmoxNode>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteProxmoxNode>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteProxmoxNode'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteProxmoxNode>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteProxmoxNode(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteProxmoxNodeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteProxmoxNode>>>
+
+    export type DeleteProxmoxNodeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete Proxmox node
+ */
+export const useDeleteProxmoxNode = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteProxmoxNode>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteProxmoxNode>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteProxmoxNodeMutationOptions(options));
+    }
+
+export const getSyncProxmoxNodeUrl = (id: number,) => {
+
+
+
+
+  return `/api/proxmox/nodes/${id}/sync`
+}
+
+/**
+ * @summary Sync backups from a Proxmox node
+ */
+export const syncProxmoxNode = async (id: number, options?: RequestInit): Promise<ProxmoxSyncResult> => {
+
+  return customFetch<ProxmoxSyncResult>(getSyncProxmoxNodeUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getSyncProxmoxNodeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncProxmoxNode>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof syncProxmoxNode>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['syncProxmoxNode'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof syncProxmoxNode>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  syncProxmoxNode(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SyncProxmoxNodeMutationResult = NonNullable<Awaited<ReturnType<typeof syncProxmoxNode>>>
+
+    export type SyncProxmoxNodeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Sync backups from a Proxmox node
+ */
+export const useSyncProxmoxNode = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncProxmoxNode>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof syncProxmoxNode>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getSyncProxmoxNodeMutationOptions(options));
+    }
+
+export const getListNodeProxmoxBackupsUrl = (id: number,) => {
+
+
+
+
+  return `/api/proxmox/nodes/${id}/backups`
+}
+
+/**
+ * @summary List cached backups for a Proxmox node
+ */
+export const listNodeProxmoxBackups = async (id: number, options?: RequestInit): Promise<ProxmoxBackup[]> => {
+
+  return customFetch<ProxmoxBackup[]>(getListNodeProxmoxBackupsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListNodeProxmoxBackupsQueryKey = (id: number,) => {
+    return [
+    `/api/proxmox/nodes/${id}/backups`
+    ] as const;
+    }
+
+
+export const getListNodeProxmoxBackupsQueryOptions = <TData = Awaited<ReturnType<typeof listNodeProxmoxBackups>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listNodeProxmoxBackups>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListNodeProxmoxBackupsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listNodeProxmoxBackups>>> = ({ signal }) => listNodeProxmoxBackups(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listNodeProxmoxBackups>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListNodeProxmoxBackupsQueryResult = NonNullable<Awaited<ReturnType<typeof listNodeProxmoxBackups>>>
+export type ListNodeProxmoxBackupsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List cached backups for a Proxmox node
+ */
+
+export function useListNodeProxmoxBackups<TData = Awaited<ReturnType<typeof listNodeProxmoxBackups>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listNodeProxmoxBackups>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListNodeProxmoxBackupsQueryOptions(id,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

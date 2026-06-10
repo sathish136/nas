@@ -10,9 +10,13 @@ import {
   Settings2, 
   ScrollText,
   Activity,
-  Server
+  Server,
+  Sun,
+  Moon,
+  Box,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTheme } from "@/hooks/use-theme";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -21,6 +25,7 @@ const navigation = [
   { name: "Users", href: "/users", icon: Users },
   { name: "Groups", href: "/groups", icon: Users2 },
   { name: "Backup Jobs", href: "/backups", icon: History },
+  { name: "Proxmox Backup", href: "/proxmox", icon: Box },
   { name: "Protocols", href: "/protocols", icon: Settings2 },
   { name: "Network", href: "/network", icon: Network },
   { name: "System Logs", href: "/logs", icon: ScrollText },
@@ -28,6 +33,7 @@ const navigation = [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const { theme, toggle } = useTheme();
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row">
@@ -40,7 +46,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-mono mt-0.5">Control Panel</p>
           </div>
         </div>
-        <nav className="p-2 space-y-1">
+        <nav className="p-2 space-y-0.5">
           {navigation.map((item) => {
             const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
             return (
@@ -69,7 +75,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Activity className="h-4 w-4 text-primary" />
             System Online
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            {/* Theme toggle */}
+            <button
+              onClick={toggle}
+              className="h-8 w-8 rounded-md border border-border bg-background hover:bg-muted flex items-center justify-center transition-colors"
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <Moon className="h-4 w-4 text-muted-foreground" />
+              )}
+            </button>
+
             <div className="text-xs text-right hidden sm:block">
               <div className="text-foreground font-medium">admin</div>
               <div className="text-muted-foreground">Superuser</div>

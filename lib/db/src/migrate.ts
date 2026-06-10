@@ -151,6 +151,33 @@ const DDL = `
     details TEXT
   );
 
+  CREATE TABLE IF NOT EXISTS proxmox_nodes (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    host TEXT NOT NULL,
+    port INTEGER NOT NULL DEFAULT 8006,
+    username TEXT NOT NULL,
+    token_id TEXT NOT NULL,
+    token_secret TEXT NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    verify_ssl BOOLEAN NOT NULL DEFAULT FALSE,
+    last_sync_at TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+  );
+
+  CREATE TABLE IF NOT EXISTS proxmox_backups (
+    id SERIAL PRIMARY KEY,
+    node_id INTEGER NOT NULL,
+    vm_id INTEGER NOT NULL,
+    vm_name TEXT NOT NULL,
+    vm_type TEXT NOT NULL DEFAULT 'qemu',
+    volid TEXT NOT NULL UNIQUE,
+    storage TEXT NOT NULL,
+    size BIGINT NOT NULL DEFAULT 0,
+    backup_at TIMESTAMP NOT NULL,
+    notes TEXT
+  );
+
   INSERT INTO smb_config (enabled, workgroup, server_name, min_protocol, max_protocol, encryption_mode, guest_enabled, recyclebin_enabled)
   SELECT TRUE, 'WORKGROUP', 'NASSERVER', 'SMB2', 'SMB3', 'desired', FALSE, TRUE
   WHERE NOT EXISTS (SELECT 1 FROM smb_config);

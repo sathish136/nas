@@ -639,6 +639,130 @@ export const ListNetworkInterfacesResponse = zod.array(ListNetworkInterfacesResp
 
 
 /**
+ * @summary Get real-time disk info from host OS
+ */
+export const GetSystemVolumesResponseItem = zod.object({
+  "device": zod.string(),
+  "mountPoint": zod.string(),
+  "fsType": zod.string(),
+  "totalBytes": zod.number(),
+  "usedBytes": zod.number(),
+  "freeBytes": zod.number(),
+  "label": zod.string().nullish()
+})
+export const GetSystemVolumesResponse = zod.array(GetSystemVolumesResponseItem)
+
+
+/**
+ * @summary List configured Proxmox nodes
+ */
+export const ListProxmoxNodesResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "host": zod.string(),
+  "port": zod.number(),
+  "username": zod.string(),
+  "tokenId": zod.string(),
+  "enabled": zod.boolean(),
+  "verifySSL": zod.boolean(),
+  "lastSyncAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListProxmoxNodesResponse = zod.array(ListProxmoxNodesResponseItem)
+
+
+/**
+ * @summary Add a Proxmox node
+ */
+export const CreateProxmoxNodeBody = zod.object({
+  "name": zod.string(),
+  "host": zod.string(),
+  "port": zod.number().optional(),
+  "username": zod.string(),
+  "tokenId": zod.string(),
+  "tokenSecret": zod.string(),
+  "enabled": zod.boolean().optional(),
+  "verifySSL": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Update Proxmox node
+ */
+export const UpdateProxmoxNodeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateProxmoxNodeBody = zod.object({
+  "name": zod.string().optional(),
+  "host": zod.string().optional(),
+  "port": zod.number().optional(),
+  "username": zod.string().optional(),
+  "tokenId": zod.string().optional(),
+  "tokenSecret": zod.string().optional(),
+  "enabled": zod.boolean().optional(),
+  "verifySSL": zod.boolean().optional()
+})
+
+export const UpdateProxmoxNodeResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "host": zod.string(),
+  "port": zod.number(),
+  "username": zod.string(),
+  "tokenId": zod.string(),
+  "enabled": zod.boolean(),
+  "verifySSL": zod.boolean(),
+  "lastSyncAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete Proxmox node
+ */
+export const DeleteProxmoxNodeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Sync backups from a Proxmox node
+ */
+export const SyncProxmoxNodeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SyncProxmoxNodeResponse = zod.object({
+  "added": zod.number(),
+  "total": zod.number(),
+  "error": zod.string().nullish()
+})
+
+
+/**
+ * @summary List cached backups for a Proxmox node
+ */
+export const ListNodeProxmoxBackupsParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListNodeProxmoxBackupsResponseItem = zod.object({
+  "id": zod.number(),
+  "nodeId": zod.number(),
+  "vmId": zod.number(),
+  "vmName": zod.string(),
+  "vmType": zod.enum(['qemu', 'lxc']),
+  "volid": zod.string(),
+  "storage": zod.string(),
+  "size": zod.number(),
+  "backupAt": zod.string(),
+  "notes": zod.string().nullish()
+})
+export const ListNodeProxmoxBackupsResponse = zod.array(ListNodeProxmoxBackupsResponseItem)
+
+
+/**
  * @summary Get system logs
  */
 export const listLogsQueryLimitDefault = 100;
