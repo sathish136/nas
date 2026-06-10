@@ -1,0 +1,1 @@
+- [NAS DB connection quirks](nas-db-connection.md) — external DB via NAS_DATABASE_URL; strip KEY= prefix; ssl:false; drizzle-kit push fails, use runMigrations() instead
