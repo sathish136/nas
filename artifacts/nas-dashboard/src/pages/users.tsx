@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useListUsers, useDeleteUser, useCreateUser, useUpdateUser, getListUsersQueryKey } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Users, Plus, Trash2, Edit } from "lucide-react";
+import { PageToolbar, DataPanel, PageLoading } from "@/components/wac";
 import { formatDate } from "@/lib/format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -128,28 +128,17 @@ export default function UsersPage() {
   const isPending = createUser.isPending || updateUser.isPending;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">User Management</h1>
-          <p className="text-muted-foreground text-sm mt-1">Manage users, roles, and access permissions.</p>
-        </div>
+    <div className="space-y-4">
+      <PageToolbar description="Manage user accounts, roles, and protocol access permissions.">
         <Button onClick={openCreateDialog}>
           <Plus className="mr-2 h-4 w-4" />
-          Create User
+          Create user
         </Button>
-      </div>
+      </PageToolbar>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
-          <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
-            System Users
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+      <DataPanel title="System users" icon={Users}>
           {isLoading ? (
-            <div className="text-center py-4 text-muted-foreground">Loading users...</div>
+            <PageLoading message="Loading users…" />
           ) : (
             <Table>
               <TableHeader>
@@ -174,7 +163,7 @@ export default function UsersPage() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={user.enabled ? "default" : "secondary"}>
+                      <Badge variant={user.enabled ? "success" : "secondary"}>
                         {user.enabled ? "Active" : "Disabled"}
                       </Badge>
                     </TableCell>
@@ -206,15 +195,14 @@ export default function UsersPage() {
               </TableBody>
             </Table>
           )}
-        </CardContent>
-      </Card>
+      </DataPanel>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>{editingUser ? "Edit User" : "Create User"}</DialogTitle>
+            <DialogTitle>{editingUser ? "Edit user" : "Create user"}</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
+          <div className="grid gap-4 px-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="username" className="text-right">Username</Label>
               <Input id="username" value={username} onChange={(e) => setUsername(e.target.value)} disabled={!!editingUser} className="col-span-3" />

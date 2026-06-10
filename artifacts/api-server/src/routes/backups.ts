@@ -1,21 +1,45 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { backupsTable, activityTable } from "@workspace/db";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import {
   CreateBackupBody, UpdateBackupBody, GetBackupParams,
   UpdateBackupParams, DeleteBackupParams, RunBackupParams
 } from "@workspace/api-zod";
+import { executeBackupJob } from "../lib/backup-runner";
+import { nextCronRun } from "../lib/cron";
 
 const router = Router();
 
 function formatBackup(b: typeof backupsTable.$inferSelect) {
+  const { authPassword, ...rest } = b;
   return {
-    ...b,
+    ...rest,
+    hasAuthPassword: Boolean(authPassword),
     lastRunAt: b.lastRunAt ? b.lastRunAt.toISOString() : null,
     nextRunAt: b.nextRunAt ? b.nextRunAt.toISOString() : null,
     createdAt: b.createdAt.toISOString(),
   };
+}
+
+function pickCredentialFields(data: {
+  protocol?: string;
+  direction?: string;
+  remoteHost?: string;
+  remotePort?: number;
+  authUsername?: string;
+  authPassword?: string;
+}) {
+  const fields: Partial<typeof backupsTable.$inferInsert> = {};
+  if (data.protocol !== undefined) fields.protocol = data.protocol;
+  if (data.direction !== undefined) fields.direction = data.direction;
+  if (data.remoteHost !== undefined) fields.remoteHost = data.remoteHost || null;
+  if (data.remotePort !== undefined) fields.remotePort = data.remotePort ?? null;
+  if (data.authUsername !== undefined) fields.authUsername = data.authUsername || null;
+  if (data.authPassword !== undefined && data.authPassword !== "") {
+    fields.authPassword = data.authPassword;
+  }
+  return fields;
 }
 
 router.get("/summary", async (req, res) => {
@@ -58,11 +82,21 @@ router.post("/", async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: parsed.error.message });
 
   try {
+    const { authPassword, authUsername, protocol, direction, remoteHost, remotePort, ...rest } = parsed.data;
+    const schedule = rest.schedule;
+    const resolvedProtocol = protocol ?? "local";
     const [job] = await db.insert(backupsTable).values({
-      ...parsed.data,
-      enabled: parsed.data.enabled ?? true,
-      compressionEnabled: parsed.data.compressionEnabled ?? true,
-      encryptionEnabled: parsed.data.encryptionEnabled ?? false,
+      ...rest,
+      enabled: rest.enabled ?? true,
+      compressionEnabled: rest.compressionEnabled ?? true,
+      encryptionEnabled: rest.encryptionEnabled ?? false,
+      protocol: resolvedProtocol,
+      direction: direction ?? (resolvedProtocol === "local" ? "local" : "pull"),
+      remoteHost: remoteHost ?? null,
+      remotePort: remotePort ?? null,
+      authUsername: authUsername ?? null,
+      authPassword: authPassword ?? null,
+      nextRunAt: nextCronRun(schedule),
     }).returning();
     res.status(201).json(formatBackup(job));
   } catch (err) {
@@ -93,9 +127,15 @@ router.patch("/:id", async (req, res) => {
   if (!bodyParsed.success) return res.status(400).json({ error: bodyParsed.error.message });
 
   try {
+    const { authPassword, authUsername, protocol, direction, remoteHost, remotePort, ...rest } = bodyParsed.data;
+    const schedule = rest.schedule;
     const [job] = await db
       .update(backupsTable)
-      .set(bodyParsed.data)
+      .set({
+        ...rest,
+        ...pickCredentialFields({ protocol, direction, remoteHost, remotePort, authUsername, authPassword }),
+        ...(schedule ? { nextRunAt: nextCronRun(schedule) } : {}),
+      })
       .where(eq(backupsTable.id, paramsParsed.data.id))
       .returning();
     if (!job) return res.status(404).json({ error: "Backup not found" });
@@ -131,23 +171,16 @@ router.post("/:id/run", async (req, res) => {
       .returning();
     if (!job) return res.status(404).json({ error: "Backup not found" });
 
+    const username = req.session.username ?? "admin";
+
     await db.insert(activityTable).values({
       type: "backup",
       message: `Backup job "${job.name}" triggered manually`,
       severity: "info",
-      user: "admin",
+      user: username,
     });
 
-    // Simulate completion after a short delay
-    setTimeout(async () => {
-      await db.update(backupsTable)
-        .set({
-          status: "success",
-          lastRunDuration: Math.floor(Math.random() * 300) + 30,
-          lastRunBytes: Math.floor(Math.random() * 5_000_000_000) + 100_000_000,
-        })
-        .where(eq(backupsTable.id, parsed.data.id));
-    }, 5000);
+    void executeBackupJob(job, username);
 
     res.json(formatBackup(job));
   } catch (err) {

@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useListShares, useDeleteShare, useCreateShare, useUpdateShare, getListSharesQueryKey } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useListShares, useDeleteShare, useCreateShare, useUpdateShare, useGetSystemVolumes, getListSharesQueryKey } from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,13 +10,21 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FolderGit2, Plus, Trash2, Edit, Lock, Unlock, Users as UsersIcon } from "lucide-react";
+import { PageToolbar, DataPanel, PageLoading } from "@/components/wac";
 import { formatBytes } from "@/lib/format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import type { Share } from "@workspace/api-client-react/src/generated/api.schemas";
 
+function buildDefaultPath(shareName: string, mountPoint = "C:\\"): string {
+  const drive = mountPoint.replace(/\\$/, "");
+  const safe = shareName.replace(/[<>:"/\\|?*]/g, "").trim() || "share";
+  return `${drive}\\Shares\\${safe}`;
+}
+
 export default function Shares() {
   const { data: shares, isLoading } = useListShares();
+  const { data: sysVolumes } = useGetSystemVolumes();
   const deleteShare = useDeleteShare();
   const createShare = useCreateShare();
   const updateShare = useUpdateShare();
@@ -37,6 +44,7 @@ export default function Shares() {
   const [guestAccess, setGuestAccess] = useState(false);
   const [allowedUsers, setAllowedUsers] = useState("");
   const [allowedGroups, setAllowedGroups] = useState("");
+  const [diskMount, setDiskMount] = useState("C:\\");
 
   const openCreateDialog = () => {
     setEditingShare(null);
@@ -49,6 +57,7 @@ export default function Shares() {
     setGuestAccess(false);
     setAllowedUsers("");
     setAllowedGroups("");
+    setDiskMount(sysVolumes?.[0]?.mountPoint ?? "C:\\");
     setIsDialogOpen(true);
   };
 
@@ -127,34 +136,24 @@ export default function Shares() {
   const isPending = createShare.isPending || updateShare.isPending;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Shares Management</h1>
-          <p className="text-muted-foreground text-sm mt-1">Manage file shares and access permissions.</p>
-        </div>
+    <div className="space-y-4">
+      <PageToolbar description="Create real Windows SMB shares on your NAS disks — clients connect via \\hostname\sharename">
         <Button onClick={openCreateDialog}>
           <Plus className="mr-2 h-4 w-4" />
-          Create Share
+          Create share
         </Button>
-      </div>
+      </PageToolbar>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
-          <CardTitle className="flex items-center gap-2">
-            <FolderGit2 className="h-5 w-5" />
-            File Shares
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+      <DataPanel title="File shares" icon={FolderGit2}>
           {isLoading ? (
-            <div className="text-center py-4 text-muted-foreground">Loading shares...</div>
+            <PageLoading message="Loading shares…" />
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
-                  <TableHead>Path</TableHead>
+                  <TableHead>Disk path</TableHead>
+                  <TableHead>Network path</TableHead>
                   <TableHead>Protocol</TableHead>
                   <TableHead>Access</TableHead>
                   <TableHead>Status</TableHead>
@@ -167,6 +166,9 @@ export default function Shares() {
                   <TableRow key={share.id}>
                     <TableCell className="font-medium">{share.name}</TableCell>
                     <TableCell className="text-muted-foreground font-mono text-sm">{share.path}</TableCell>
+                    <TableCell className="font-mono text-xs text-primary">
+                      {share.uncPath ?? `\\\\${window.location.hostname}\\${share.name}`}
+                    </TableCell>
                     <TableCell>
                       <Badge variant="outline" className="uppercase">{share.protocol}</Badge>
                     </TableCell>
@@ -187,7 +189,7 @@ export default function Shares() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={share.enabled ? "default" : "secondary"}>
+                      <Badge variant={share.enabled ? "success" : "secondary"}>
                         {share.enabled ? "Enabled" : "Disabled"}
                       </Badge>
                     </TableCell>
@@ -204,7 +206,7 @@ export default function Shares() {
                 ))}
                 {shares?.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                       No shares configured.
                     </TableCell>
                   </TableRow>
@@ -212,22 +214,74 @@ export default function Shares() {
               </TableBody>
             </Table>
           )}
-        </CardContent>
-      </Card>
+      </DataPanel>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[560px]">
           <DialogHeader>
-            <DialogTitle>{editingShare ? "Edit Share" : "Create Share"}</DialogTitle>
+            <DialogTitle>{editingShare ? "Edit share" : "Create share"}</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
+          <div className="grid gap-4 px-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="name" className="text-right">Name</Label>
-              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="col-span-3" />
+              <Label htmlFor="name" className="text-right">Share name</Label>
+              <div className="col-span-3 space-y-1">
+                <Input
+                  id="name"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (!editingShare && !path) {
+                      setPath(buildDefaultPath(e.target.value, diskMount));
+                    }
+                  }}
+                  placeholder="Documents"
+                />
+                {name && (
+                  <p className="text-[10px] text-muted-foreground font-mono">
+                    Clients connect: \\{window.location.hostname}\{name}
+                  </p>
+                )}
+              </div>
             </div>
+            {!editingShare && sysVolumes && sysVolumes.length > 0 && (
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label className="text-right">Disk</Label>
+                <div className="col-span-3">
+                  <Select
+                    value={diskMount}
+                    onValueChange={(v) => {
+                      setDiskMount(v);
+                      if (name) setPath(buildDefaultPath(name, v));
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {sysVolumes.map((vol) => (
+                        <SelectItem key={vol.mountPoint} value={vol.mountPoint}>
+                          {vol.label || vol.mountPoint} ({vol.mountPoint}) — {formatBytes(vol.freeBytes)} free
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            )}
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="path" className="text-right">Path</Label>
-              <Input id="path" value={path} onChange={(e) => setPath(e.target.value)} className="col-span-3" />
+              <Label htmlFor="path" className="text-right">Folder on disk</Label>
+              <div className="col-span-3 space-y-1">
+                <Input
+                  id="path"
+                  value={path}
+                  onChange={(e) => setPath(e.target.value)}
+                  placeholder="C:\Shares\Documents"
+                  className="font-mono text-sm"
+                />
+                <p className="text-[10px] text-muted-foreground">
+                  Folder is created on the disk if missing. SMB share is registered in Windows.
+                </p>
+              </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="protocol" className="text-right">Protocol</Label>

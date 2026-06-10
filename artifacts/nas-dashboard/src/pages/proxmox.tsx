@@ -11,6 +11,7 @@ import type { ProxmoxNode, ProxmoxNodeInput } from "@workspace/api-client-react"
 import { useQueryClient } from "@tanstack/react-query";
 import { getListProxmoxNodesQueryKey, getListNodeProxmoxBackupsQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageToolbar, InfoBanner, PageLoading, PageEmpty } from "@/components/wac";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -275,12 +276,12 @@ function NodeCard({ node }: { node: ProxmoxNode }) {
 
   return (
     <>
-      <Card>
+      <Card className="ds-widget border-0 shadow-sm">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-md">
-                <Server className="h-5 w-5 text-primary" />
+              <div className="ds-icon-circle ds-icon-blue">
+                <Server className="h-5 w-5" />
               </div>
               <div>
                 <CardTitle className="text-base">{node.name}</CardTitle>
@@ -290,7 +291,7 @@ function NodeCard({ node }: { node: ProxmoxNode }) {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Badge variant={node.enabled ? "default" : "secondary"}>
+              <Badge variant={node.enabled ? "success" : "secondary"}>
                 {node.enabled ? "Enabled" : "Disabled"}
               </Badge>
               {node.lastSyncAt && (
@@ -353,48 +354,35 @@ export default function Proxmox() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Proxmox Backup</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Connect Proxmox VE nodes and browse VM / CT backups.
-          </p>
-        </div>
+    <div className="space-y-4">
+      <PageToolbar description="Connect Proxmox VE nodes and browse VM / CT backups.">
         <Button onClick={() => setAdding(true)}>
           <Plus className="h-4 w-4 mr-2" />
-          Add Node
+          Add node
         </Button>
-      </div>
+      </PageToolbar>
 
-      {/* Info banner */}
-      <Card className="border-primary/30 bg-accent/40">
-        <CardContent className="py-3 px-4 flex items-start gap-3 text-sm">
-          <Box className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-          <div className="text-muted-foreground">
-            <span className="text-foreground font-medium">How it works: </span>
-            Add a Proxmox node with an API token (create one in{" "}
-            <span className="font-mono text-xs bg-muted px-1 py-0.5 rounded">
-              Datacenter → API Tokens
-            </span>
-            ). Click <strong>Sync Now</strong> to fetch backup files from all storage pools.
-            Token needs at minimum <span className="font-mono text-xs bg-muted px-1 py-0.5 rounded">Datastore.Audit</span> privilege.
-          </div>
-        </CardContent>
-      </Card>
+      <InfoBanner icon={Box}>
+        <span className="text-foreground font-medium">How it works: </span>
+        Add a Proxmox node with an API token (create one in{" "}
+        <span className="font-mono text-xs bg-card px-1.5 py-0.5 rounded-md border">Datacenter → API Tokens</span>
+        ). Click <strong>Sync Now</strong> to fetch backups. Token needs{" "}
+        <span className="font-mono text-xs bg-card px-1.5 py-0.5 rounded-md border">Datastore.Audit</span> privilege.
+      </InfoBanner>
 
-      {/* Node list */}
       {isLoading ? (
-        <div className="text-center py-12 text-muted-foreground">Loading nodes…</div>
+        <PageLoading message="Loading nodes…" />
       ) : nodes?.length === 0 ? (
-        <div className="text-center py-12 border rounded-lg bg-card">
-          <HardDrive className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
-          <p className="text-muted-foreground">No Proxmox nodes configured.</p>
-          <Button variant="outline" className="mt-4" onClick={() => setAdding(true)}>
-            <Plus className="h-4 w-4 mr-2" />
-            Add your first node
-          </Button>
-        </div>
+        <PageEmpty
+          icon={HardDrive}
+          title="No Proxmox nodes configured"
+          action={
+            <Button variant="outline" onClick={() => setAdding(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add your first node
+            </Button>
+          }
+        />
       ) : (
         <div className="space-y-4">
           {nodes?.map((node) => <NodeCard key={node.id} node={node} />)}

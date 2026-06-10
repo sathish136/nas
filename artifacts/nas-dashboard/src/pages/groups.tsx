@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useListGroups, useDeleteGroup, useCreateGroup, useUpdateGroup, getListGroupsQueryKey } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -8,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Users2, Plus, Trash2, Edit } from "lucide-react";
+import { PageToolbar, DataPanel, PageLoading } from "@/components/wac";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import type { Group } from "@workspace/api-client-react/src/generated/api.schemas";
@@ -98,28 +98,17 @@ export default function Groups() {
   const isPending = createGroup.isPending || updateGroup.isPending;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Group Management</h1>
-          <p className="text-muted-foreground text-sm mt-1">Manage user groups.</p>
-        </div>
+    <div className="space-y-4">
+      <PageToolbar description="Organize users into groups for share and permission management.">
         <Button onClick={openCreateDialog}>
           <Plus className="mr-2 h-4 w-4" />
-          Create Group
+          Create group
         </Button>
-      </div>
+      </PageToolbar>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
-          <CardTitle className="flex items-center gap-2">
-            <Users2 className="h-5 w-5" />
-            System Groups
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+      <DataPanel title="System groups" icon={Users2}>
           {isLoading ? (
-            <div className="text-center py-4 text-muted-foreground">Loading groups...</div>
+            <PageLoading message="Loading groups…" />
           ) : (
             <Table>
               <TableHeader>
@@ -164,15 +153,14 @@ export default function Groups() {
               </TableBody>
             </Table>
           )}
-        </CardContent>
-      </Card>
+      </DataPanel>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>{editingGroup ? "Edit Group" : "Create Group"}</DialogTitle>
+            <DialogTitle>{editingGroup ? "Edit group" : "Create group"}</DialogTitle>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
+          <div className="grid gap-4 px-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="name" className="text-right">Name</Label>
               <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="col-span-3" />

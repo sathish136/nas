@@ -32,8 +32,13 @@ export function useAuth(): AuthState {
       credentials: "include",
       body: JSON.stringify({ username, password }),
     });
-    const data = await res.json();
-    if (!res.ok) return data.error ?? "Login failed";
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      return (data as { error?: string } | null)?.error ?? "Login failed";
+    }
+    if (!data) {
+      return "API server unavailable — is it running on port 8080?";
+    }
     setUser(data);
     return null;
   }, []);

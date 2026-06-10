@@ -16,16 +16,21 @@ import Logs from "@/pages/logs";
 import Settings from "@/pages/settings";
 import LoginPage from "@/pages/login";
 import { useAuth } from "@/hooks/use-auth";
+import { useTheme } from "@/hooks/use-theme";
 
 const queryClient = new QueryClient();
 
 function Router() {
+  useTheme();
   const { user, loading, login, logout } = useAuth();
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-muted-foreground text-sm animate-pulse">Loading…</div>
+      <div className="min-h-screen ds-login-bg flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-10 w-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+          <p className="text-muted-foreground text-[13px]">Loading…</p>
+        </div>
       </div>
     );
   }

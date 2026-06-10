@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Settings2, Mail, Bell, Send, Save, Eye, EyeOff } from "lucide-react";
+import { Mail, Bell, Send, Save, Eye, EyeOff } from "lucide-react";
+import { PageToolbar, DataPanel, PageLoading, SettingRow } from "@/components/wac";
 
 interface SmtpSettings {
   enabled: boolean;
@@ -122,50 +122,36 @@ export default function Settings() {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20 text-muted-foreground">
-        Loading settings…
-      </div>
-    );
+    return <PageLoading message="Loading settings…" />;
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-          <p className="text-muted-foreground text-sm mt-1">Configure SMTP, notifications, and system preferences.</p>
-        </div>
+    <div className="space-y-4">
+      <PageToolbar description="Configure email notifications and alert preferences.">
         <Button onClick={handleSave} disabled={saving}>
           <Save className="h-4 w-4 mr-2" />
-          {saving ? "Saving…" : "Save Changes"}
+          {saving ? "Saving…" : "Save"}
         </Button>
-      </div>
+      </PageToolbar>
 
-      {/* ── SMTP / Email ── */}
-      <Card>
-        <CardHeader className="pb-4">
-          <div className="flex items-center gap-2">
-            <Mail className="h-5 w-5 text-primary" />
-            <CardTitle>SMTP / Email</CardTitle>
-          </div>
-          <CardDescription>Configure outgoing email for alerts and notifications.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <div className="flex items-center gap-3">
-            <Switch
-              checked={settings.smtp.enabled}
-              onCheckedChange={(v) => updateSmtp({ enabled: v })}
-              id="smtp-enabled"
-            />
-            <Label htmlFor="smtp-enabled" className="cursor-pointer">
-              Enable SMTP
-            </Label>
-            <Badge variant={settings.smtp.enabled ? "default" : "secondary"}>
-              {settings.smtp.enabled ? "On" : "Off"}
-            </Badge>
-          </div>
+      <DataPanel title="SMTP / Email" icon={Mail}>
+          <SettingRow
+            label="Enable SMTP"
+            description="Configure outgoing email for alerts and notifications."
+            control={
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={settings.smtp.enabled}
+                  onCheckedChange={(v) => updateSmtp({ enabled: v })}
+                  id="smtp-enabled"
+                />
+                <Badge variant={settings.smtp.enabled ? "success" : "secondary"}>
+                  {settings.smtp.enabled ? "On" : "Off"}
+                </Badge>
+              </div>
+            }
+          />
+          <div className="space-y-5 pt-2">
 
           <div className={`space-y-4 ${!settings.smtp.enabled ? "opacity-50 pointer-events-none" : ""}`}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -256,67 +242,62 @@ export default function Settings() {
               </Button>
             </div>
           </div>
-        </CardContent>
-      </Card>
+          </div>
+      </DataPanel>
 
-      {/* ── Notifications ── */}
-      <Card>
-        <CardHeader className="pb-4">
-          <div className="flex items-center gap-2">
-            <Bell className="h-5 w-5 text-primary" />
-            <CardTitle>Notifications</CardTitle>
-          </div>
-          <CardDescription>Choose which events trigger email alerts.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <div className="flex items-center gap-3">
-            <Switch
-              checked={settings.notifications.enabled}
-              onCheckedChange={(v) => updateNotif({ enabled: v })}
-              id="notify-enabled"
-            />
-            <Label htmlFor="notify-enabled" className="cursor-pointer">
-              Enable Email Notifications
-            </Label>
-            <Badge variant={settings.notifications.enabled ? "default" : "secondary"}>
-              {settings.notifications.enabled ? "On" : "Off"}
-            </Badge>
-          </div>
+      <DataPanel title="Notifications" icon={Bell}>
+          <SettingRow
+            label="Email notifications"
+            description="Choose which events trigger email alerts."
+            control={
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={settings.notifications.enabled}
+                  onCheckedChange={(v) => updateNotif({ enabled: v })}
+                  id="notify-enabled"
+                />
+                <Badge variant={settings.notifications.enabled ? "success" : "secondary"}>
+                  {settings.notifications.enabled ? "On" : "Off"}
+                </Badge>
+              </div>
+            }
+          />
+          <div className="space-y-5 pt-2">
 
           <div className={`space-y-4 ${!settings.notifications.enabled ? "opacity-50 pointer-events-none" : ""}`}>
             {/* Event toggles */}
-            <div className="rounded-lg border bg-card p-4 space-y-3">
-              <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Trigger Events</p>
-
-              <div className="flex items-center justify-between">
-                <Label htmlFor="notify-backup-success" className="cursor-pointer">Backup job completed successfully</Label>
-                <Switch
-                  id="notify-backup-success"
-                  checked={settings.notifications.onBackupSuccess}
-                  onCheckedChange={(v) => updateNotif({ onBackupSuccess: v })}
-                />
-              </div>
-
-              <div className="flex items-center justify-between">
-                <Label htmlFor="notify-backup-fail" className="cursor-pointer">Backup job failed</Label>
-                <Switch
-                  id="notify-backup-fail"
-                  checked={settings.notifications.onBackupFailure}
-                  onCheckedChange={(v) => updateNotif({ onBackupFailure: v })}
-                />
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div>
-                  <Label htmlFor="notify-disk-full" className="cursor-pointer">Disk usage exceeds threshold</Label>
-                  <p className="text-xs text-muted-foreground">Alert when any volume is above the threshold %</p>
-                </div>
-                <Switch
-                  id="notify-disk-full"
-                  checked={settings.notifications.onDiskFull}
-                  onCheckedChange={(v) => updateNotif({ onDiskFull: v })}
-                />
-              </div>
+            <div className="rounded-xl border bg-muted/30 p-4 space-y-1">
+              <SettingRow
+                label="Backup completed"
+                control={
+                  <Switch
+                    id="notify-backup-success"
+                    checked={settings.notifications.onBackupSuccess}
+                    onCheckedChange={(v) => updateNotif({ onBackupSuccess: v })}
+                  />
+                }
+              />
+              <SettingRow
+                label="Backup failed"
+                control={
+                  <Switch
+                    id="notify-backup-fail"
+                    checked={settings.notifications.onBackupFailure}
+                    onCheckedChange={(v) => updateNotif({ onBackupFailure: v })}
+                  />
+                }
+              />
+              <SettingRow
+                label="Disk usage threshold"
+                description="Alert when any volume exceeds the threshold %"
+                control={
+                  <Switch
+                    id="notify-disk-full"
+                    checked={settings.notifications.onDiskFull}
+                    onCheckedChange={(v) => updateNotif({ onDiskFull: v })}
+                  />
+                }
+              />
 
               {settings.notifications.onDiskFull && (
                 <div className="flex items-center gap-3 pl-4 border-l-2 border-primary/30">
@@ -345,14 +326,13 @@ export default function Settings() {
               <p className="text-xs text-muted-foreground">Separate multiple addresses with commas.</p>
             </div>
           </div>
-        </CardContent>
-      </Card>
+          </div>
+      </DataPanel>
 
-      {/* Save footer */}
-      <div className="flex justify-end pt-2 pb-4">
+      <div className="flex justify-end">
         <Button onClick={handleSave} disabled={saving} size="lg">
           <Save className="h-4 w-4 mr-2" />
-          {saving ? "Saving…" : "Save All Settings"}
+          {saving ? "Saving…" : "Save all settings"}
         </Button>
       </div>
     </div>

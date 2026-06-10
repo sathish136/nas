@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { startBackupScheduler } from "./lib/backup-scheduler";
 import { runMigrations } from "@workspace/db";
 
 const rawPort = process.env["PORT"];
@@ -32,5 +33,6 @@ runMigrations()
         process.exit(1);
       }
       logger.info({ port }, "Server listening");
+      startBackupScheduler();
     });
   });

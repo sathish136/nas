@@ -14,9 +14,9 @@ function applyTheme(theme: Theme) {
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(() => {
     try {
-      return (localStorage.getItem("nas-theme") as Theme) ?? "dark";
+      return (localStorage.getItem("nas-theme") as Theme) ?? "light";
     } catch {
-      return "dark";
+      return "light";
     }
   });
 
