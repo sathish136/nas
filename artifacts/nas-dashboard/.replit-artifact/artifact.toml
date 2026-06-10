@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "NAS Backup Server"
+version = "1.0.0"
+id = "artifacts/nas-dashboard"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22941
+
+[services.development]
+run = "pnpm --filter @workspace/nas-dashboard run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/nas-dashboard", "run", "build" ]
+publicDir = "artifacts/nas-dashboard/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22941"
+BASE_PATH = "/"

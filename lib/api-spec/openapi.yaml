@@ -1,22 +1,39 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: NAS Backup Server API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Dashboard overview
+  - name: shares
+    description: File share management
+  - name: users
+    description: User management
+  - name: groups
+    description: Group management
+  - name: volumes
+    description: Storage volume management
+  - name: backups
+    description: Backup job management
+  - name: protocols
+    description: Protocol configuration
+  - name: network
+    description: Network interface info
+  - name: logs
+    description: System logs
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +41,1133 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard overview stats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/activity:
+    get:
+      operationId: getDashboardActivity
+      tags: [dashboard]
+      summary: Get recent system activity
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityEvent"
+
+  /shares:
+    get:
+      operationId: listShares
+      tags: [shares]
+      summary: List all file shares
+      responses:
+        "200":
+          description: List of shares
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Share"
+    post:
+      operationId: createShare
+      tags: [shares]
+      summary: Create a new file share
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShareInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Share"
+
+  /shares/{id}:
+    get:
+      operationId: getShare
+      tags: [shares]
+      summary: Get a share by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Share
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Share"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateShare
+      tags: [shares]
+      summary: Update a share
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShareUpdate"
+      responses:
+        "200":
+          description: Updated share
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Share"
+    delete:
+      operationId: deleteShare
+      tags: [shares]
+      summary: Delete a share
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NasUser"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NasUserInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NasUser"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NasUser"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NasUserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NasUser"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /groups:
+    get:
+      operationId: listGroups
+      tags: [groups]
+      summary: List all groups
+      responses:
+        "200":
+          description: List of groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Group"
+    post:
+      operationId: createGroup
+      tags: [groups]
+      summary: Create a new group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GroupInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Group"
+
+  /groups/{id}:
+    patch:
+      operationId: updateGroup
+      tags: [groups]
+      summary: Update group
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GroupUpdate"
+      responses:
+        "200":
+          description: Updated group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Group"
+    delete:
+      operationId: deleteGroup
+      tags: [groups]
+      summary: Delete group
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /volumes:
+    get:
+      operationId: listVolumes
+      tags: [volumes]
+      summary: List all storage volumes
+      responses:
+        "200":
+          description: List of volumes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Volume"
+
+  /volumes/{id}:
+    get:
+      operationId: getVolume
+      tags: [volumes]
+      summary: Get volume details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Volume
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Volume"
+
+  /backups:
+    get:
+      operationId: listBackups
+      tags: [backups]
+      summary: List all backup jobs
+      responses:
+        "200":
+          description: List of backup jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BackupJob"
+    post:
+      operationId: createBackup
+      tags: [backups]
+      summary: Create a new backup job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BackupJobInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BackupJob"
+
+  /backups/{id}:
+    get:
+      operationId: getBackup
+      tags: [backups]
+      summary: Get backup job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Backup job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BackupJob"
+    patch:
+      operationId: updateBackup
+      tags: [backups]
+      summary: Update backup job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BackupJobUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BackupJob"
+    delete:
+      operationId: deleteBackup
+      tags: [backups]
+      summary: Delete backup job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /backups/{id}/run:
+    post:
+      operationId: runBackup
+      tags: [backups]
+      summary: Trigger a backup job to run immediately
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Backup triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BackupJob"
+
+  /backups/summary:
+    get:
+      operationId: getBackupSummary
+      tags: [backups]
+      summary: Get backup job summary stats
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BackupSummary"
+
+  /protocols/smb:
+    get:
+      operationId: getSmbConfig
+      tags: [protocols]
+      summary: Get SMB/CIFS configuration
+      responses:
+        "200":
+          description: SMB config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SmbConfig"
+    patch:
+      operationId: updateSmbConfig
+      tags: [protocols]
+      summary: Update SMB/CIFS configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SmbConfigUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SmbConfig"
+
+  /protocols/nfs:
+    get:
+      operationId: getNfsConfig
+      tags: [protocols]
+      summary: Get NFS configuration
+      responses:
+        "200":
+          description: NFS config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NfsConfig"
+    patch:
+      operationId: updateNfsConfig
+      tags: [protocols]
+      summary: Update NFS configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NfsConfigUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NfsConfig"
+
+  /protocols/ftp:
+    get:
+      operationId: getFtpConfig
+      tags: [protocols]
+      summary: Get FTP/SFTP configuration
+      responses:
+        "200":
+          description: FTP config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FtpConfig"
+    patch:
+      operationId: updateFtpConfig
+      tags: [protocols]
+      summary: Update FTP/SFTP configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FtpConfigUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FtpConfig"
+
+  /network/interfaces:
+    get:
+      operationId: listNetworkInterfaces
+      tags: [network]
+      summary: List network interfaces
+      responses:
+        "200":
+          description: List of network interfaces
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NetworkInterface"
+
+  /logs:
+    get:
+      operationId: listLogs
+      tags: [logs]
+      summary: Get system logs
+      parameters:
+        - name: level
+          in: query
+          schema:
+            type: string
+            enum: [info, warn, error, debug]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+      responses:
+        "200":
+          description: Log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LogEntry"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    DashboardStats:
+      type: object
+      required: [totalStorage, usedStorage, freeStorage, totalShares, activeConnections, totalUsers, totalBackupJobs, runningBackups, cpuPercent, memoryPercent, uptime]
+      properties:
+        totalStorage:
+          type: integer
+          description: Total storage in bytes
+        usedStorage:
+          type: integer
+          description: Used storage in bytes
+        freeStorage:
+          type: integer
+          description: Free storage in bytes
+        totalShares:
+          type: integer
+        activeConnections:
+          type: integer
+        totalUsers:
+          type: integer
+        totalBackupJobs:
+          type: integer
+        runningBackups:
+          type: integer
+        cpuPercent:
+          type: number
+        memoryPercent:
+          type: number
+        uptime:
+          type: string
+
+    ActivityEvent:
+      type: object
+      required: [id, type, message, timestamp, severity]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [backup, share, user, system, protocol]
+        message:
+          type: string
+        timestamp:
+          type: string
+        severity:
+          type: string
+          enum: [info, warn, error, success]
+        user:
+          type: ["string", "null"]
+
+    Share:
+      type: object
+      required: [id, name, path, protocol, enabled, readOnly, guestAccess, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        path:
+          type: string
+        protocol:
+          type: string
+          enum: [smb, nfs, ftp, sftp, all]
+        enabled:
+          type: boolean
+        readOnly:
+          type: boolean
+        guestAccess:
+          type: boolean
+        description:
+          type: ["string", "null"]
+        allowedUsers:
+          type: array
+          items:
+            type: string
+        allowedGroups:
+          type: array
+          items:
+            type: string
+        usedBytes:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    ShareInput:
+      type: object
+      required: [name, path, protocol]
+      properties:
+        name:
+          type: string
+        path:
+          type: string
+        protocol:
+          type: string
+          enum: [smb, nfs, ftp, sftp, all]
+        enabled:
+          type: boolean
+        readOnly:
+          type: boolean
+        guestAccess:
+          type: boolean
+        description:
+          type: string
+        allowedUsers:
+          type: array
+          items:
+            type: string
+        allowedGroups:
+          type: array
+          items:
+            type: string
+
+    ShareUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        path:
+          type: string
+        protocol:
+          type: string
+          enum: [smb, nfs, ftp, sftp, all]
+        enabled:
+          type: boolean
+        readOnly:
+          type: boolean
+        guestAccess:
+          type: boolean
+        description:
+          type: string
+        allowedUsers:
+          type: array
+          items:
+            type: string
+        allowedGroups:
+          type: array
+          items:
+            type: string
+
+    NasUser:
+      type: object
+      required: [id, username, email, role, enabled, smbEnabled, nfsEnabled, ftpEnabled, createdAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [admin, user, readonly]
+        enabled:
+          type: boolean
+        smbEnabled:
+          type: boolean
+        nfsEnabled:
+          type: boolean
+        ftpEnabled:
+          type: boolean
+        groups:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+        lastLogin:
+          type: ["string", "null"]
+
+    NasUserInput:
+      type: object
+      required: [username, email, password, role]
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [admin, user, readonly]
+        enabled:
+          type: boolean
+        smbEnabled:
+          type: boolean
+        nfsEnabled:
+          type: boolean
+        ftpEnabled:
+          type: boolean
+        groups:
+          type: array
+          items:
+            type: string
+
+    NasUserUpdate:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [admin, user, readonly]
+        enabled:
+          type: boolean
+        smbEnabled:
+          type: boolean
+        nfsEnabled:
+          type: boolean
+        ftpEnabled:
+          type: boolean
+        groups:
+          type: array
+          items:
+            type: string
+
+    Group:
+      type: object
+      required: [id, name, description, memberCount, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        memberCount:
+          type: integer
+        members:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+
+    GroupInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        members:
+          type: array
+          items:
+            type: string
+
+    GroupUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        members:
+          type: array
+          items:
+            type: string
+
+    Volume:
+      type: object
+      required: [id, name, device, mountPoint, fsType, totalBytes, usedBytes, freeBytes, status, raidType, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        device:
+          type: string
+        mountPoint:
+          type: string
+        fsType:
+          type: string
+        totalBytes:
+          type: integer
+        usedBytes:
+          type: integer
+        freeBytes:
+          type: integer
+        status:
+          type: string
+          enum: [healthy, degraded, failed, rebuilding]
+        raidType:
+          type: string
+          enum: [none, raid0, raid1, raid5, raid6, raid10, jbod]
+        temperature:
+          type: ["number", "null"]
+        diskCount:
+          type: integer
+        createdAt:
+          type: string
+
+    BackupJob:
+      type: object
+      required: [id, name, sourcePath, destinationPath, schedule, enabled, status, retentionDays, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        sourcePath:
+          type: string
+        destinationPath:
+          type: string
+        schedule:
+          type: string
+          description: Cron expression
+        enabled:
+          type: boolean
+        status:
+          type: string
+          enum: [idle, running, success, failed, scheduled]
+        retentionDays:
+          type: integer
+        compressionEnabled:
+          type: boolean
+        encryptionEnabled:
+          type: boolean
+        lastRunAt:
+          type: ["string", "null"]
+        lastRunDuration:
+          type: ["integer", "null"]
+          description: Duration in seconds
+        lastRunBytes:
+          type: ["integer", "null"]
+        nextRunAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    BackupJobInput:
+      type: object
+      required: [name, sourcePath, destinationPath, schedule, retentionDays]
+      properties:
+        name:
+          type: string
+        sourcePath:
+          type: string
+        destinationPath:
+          type: string
+        schedule:
+          type: string
+        enabled:
+          type: boolean
+        retentionDays:
+          type: integer
+        compressionEnabled:
+          type: boolean
+        encryptionEnabled:
+          type: boolean
+
+    BackupJobUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        sourcePath:
+          type: string
+        destinationPath:
+          type: string
+        schedule:
+          type: string
+        enabled:
+          type: boolean
+        retentionDays:
+          type: integer
+        compressionEnabled:
+          type: boolean
+        encryptionEnabled:
+          type: boolean
+
+    BackupSummary:
+      type: object
+      required: [total, idle, running, success, failed, scheduled, totalBytesLastRun]
+      properties:
+        total:
+          type: integer
+        idle:
+          type: integer
+        running:
+          type: integer
+        success:
+          type: integer
+        failed:
+          type: integer
+        scheduled:
+          type: integer
+        totalBytesLastRun:
+          type: integer
+
+    SmbConfig:
+      type: object
+      required: [id, enabled, workgroup, serverName, minProtocol, maxProtocol, encryptionMode, guestEnabled, recyclebinEnabled]
+      properties:
+        id:
+          type: integer
+        enabled:
+          type: boolean
+        workgroup:
+          type: string
+        serverName:
+          type: string
+        minProtocol:
+          type: string
+          enum: [SMB1, SMB2, SMB3]
+        maxProtocol:
+          type: string
+          enum: [SMB1, SMB2, SMB3]
+        encryptionMode:
+          type: string
+          enum: [disabled, desired, required]
+        guestEnabled:
+          type: boolean
+        recyclebinEnabled:
+          type: boolean
+        description:
+          type: ["string", "null"]
+
+    SmbConfigUpdate:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        workgroup:
+          type: string
+        serverName:
+          type: string
+        minProtocol:
+          type: string
+          enum: [SMB1, SMB2, SMB3]
+        maxProtocol:
+          type: string
+          enum: [SMB1, SMB2, SMB3]
+        encryptionMode:
+          type: string
+          enum: [disabled, desired, required]
+        guestEnabled:
+          type: boolean
+        recyclebinEnabled:
+          type: boolean
+
+    NfsConfig:
+      type: object
+      required: [id, enabled, nfsVersion, udpEnabled, tcpEnabled, port]
+      properties:
+        id:
+          type: integer
+        enabled:
+          type: boolean
+        nfsVersion:
+          type: string
+          enum: [nfs3, nfs4, nfs41]
+        udpEnabled:
+          type: boolean
+        tcpEnabled:
+          type: boolean
+        port:
+          type: integer
+
+    NfsConfigUpdate:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        nfsVersion:
+          type: string
+          enum: [nfs3, nfs4, nfs41]
+        udpEnabled:
+          type: boolean
+        tcpEnabled:
+          type: boolean
+        port:
+          type: integer
+
+    FtpConfig:
+      type: object
+      required: [id, ftpEnabled, sftpEnabled, ftpPort, sftpPort, passivePortStart, passivePortEnd, maxConnections, tlsRequired]
+      properties:
+        id:
+          type: integer
+        ftpEnabled:
+          type: boolean
+        sftpEnabled:
+          type: boolean
+        ftpPort:
+          type: integer
+        sftpPort:
+          type: integer
+        passivePortStart:
+          type: integer
+        passivePortEnd:
+          type: integer
+        maxConnections:
+          type: integer
+        tlsRequired:
+          type: boolean
+        bannerMessage:
+          type: ["string", "null"]
+
+    FtpConfigUpdate:
+      type: object
+      properties:
+        ftpEnabled:
+          type: boolean
+        sftpEnabled:
+          type: boolean
+        ftpPort:
+          type: integer
+        sftpPort:
+          type: integer
+        passivePortStart:
+          type: integer
+        passivePortEnd:
+          type: integer
+        maxConnections:
+          type: integer
+        tlsRequired:
+          type: boolean
+        bannerMessage:
+          type: string
+
+    NetworkInterface:
+      type: object
+      required: [id, name, ipAddress, macAddress, speed, status]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        ipAddress:
+          type: string
+        macAddress:
+          type: string
+        speed:
+          type: string
+        status:
+          type: string
+          enum: [up, down]
+        rxBytes:
+          type: integer
+        txBytes:
+          type: integer
+
+    LogEntry:
+      type: object
+      required: [id, level, message, source, timestamp]
+      properties:
+        id:
+          type: integer
+        level:
+          type: string
+          enum: [info, warn, error, debug]
+        message:
+          type: string
+        source:
+          type: string
+        timestamp:
+          type: string
+        details:
+          type: ["string", "null"]
