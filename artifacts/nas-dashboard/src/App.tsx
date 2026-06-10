@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,12 +13,29 @@ import Proxmox from "@/pages/proxmox";
 import Protocols from "@/pages/protocols";
 import Network from "@/pages/network";
 import Logs from "@/pages/logs";
+import Settings from "@/pages/settings";
+import LoginPage from "@/pages/login";
+import { useAuth } from "@/hooks/use-auth";
 
 const queryClient = new QueryClient();
 
 function Router() {
+  const { user, loading, login, logout } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-muted-foreground text-sm animate-pulse">Loading…</div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginPage onLogin={login} />;
+  }
+
   return (
-    <Layout>
+    <Layout user={user} onLogout={logout}>
       <Switch>
         <Route path="/" component={Dashboard} />
         <Route path="/shares" component={Shares} />
@@ -30,6 +47,8 @@ function Router() {
         <Route path="/protocols" component={Protocols} />
         <Route path="/network" component={Network} />
         <Route path="/logs" component={Logs} />
+        <Route path="/settings" component={Settings} />
+        <Route>{() => <Redirect to="/" />}</Route>
       </Switch>
     </Layout>
   );

@@ -14,9 +14,13 @@ import {
   Sun,
   Moon,
   Box,
+  LogOut,
+  Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/hooks/use-theme";
+import type { AuthUser } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -29,16 +33,23 @@ const navigation = [
   { name: "Protocols", href: "/protocols", icon: Settings2 },
   { name: "Network", href: "/network", icon: Network },
   { name: "System Logs", href: "/logs", icon: ScrollText },
+  { name: "Settings", href: "/settings", icon: Settings },
 ];
 
-export function Layout({ children }: { children: React.ReactNode }) {
+interface LayoutProps {
+  children: React.ReactNode;
+  user: AuthUser;
+  onLogout: () => void;
+}
+
+export function Layout({ children, user, onLogout }: LayoutProps) {
   const [location] = useLocation();
   const { theme, toggle } = useTheme();
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row">
       {/* Sidebar */}
-      <div className="w-full md:w-64 bg-sidebar border-r border-sidebar-border flex-shrink-0">
+      <div className="w-full md:w-64 bg-sidebar border-r border-sidebar-border flex-shrink-0 flex flex-col">
         <div className="p-4 flex items-center gap-3 border-b border-sidebar-border bg-sidebar-accent/50">
           <Server className="h-6 w-6 text-primary" />
           <div>
@@ -46,7 +57,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-mono mt-0.5">Control Panel</p>
           </div>
         </div>
-        <nav className="p-2 space-y-0.5">
+
+        <nav className="p-2 space-y-0.5 flex-1 overflow-y-auto">
           {navigation.map((item) => {
             const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
             return (
@@ -66,6 +78,26 @@ export function Layout({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
+
+        {/* Sidebar footer — user + logout */}
+        <div className="p-3 border-t border-sidebar-border bg-sidebar-accent/30">
+          <div className="flex items-center gap-2">
+            <div className="h-7 w-7 rounded bg-primary/20 flex items-center justify-center text-primary font-bold text-xs border border-primary/30 flex-shrink-0">
+              {user.username[0].toUpperCase()}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-xs font-medium text-sidebar-foreground truncate">{user.username}</div>
+              <div className="text-[10px] text-muted-foreground capitalize">{user.role}</div>
+            </div>
+            <button
+              onClick={onLogout}
+              title="Sign out"
+              className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Main content */}
@@ -88,14 +120,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Moon className="h-4 w-4 text-muted-foreground" />
               )}
             </button>
-
-            <div className="text-xs text-right hidden sm:block">
-              <div className="text-foreground font-medium">admin</div>
-              <div className="text-muted-foreground">Superuser</div>
-            </div>
-            <div className="h-8 w-8 rounded bg-primary/20 flex items-center justify-center text-primary font-bold border border-primary/30">
-              A
-            </div>
           </div>
         </header>
         <main className="flex-1 overflow-auto p-6 bg-background">

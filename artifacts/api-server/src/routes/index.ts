@@ -10,9 +10,13 @@ import protocolsRouter from "./protocols";
 import networkRouter from "./network";
 import logsRouter from "./logs";
 import proxmoxRouter from "./proxmox";
+import authRouter from "./auth";
+import settingsRouter from "./settings";
 
 const router: IRouter = Router();
 
+router.use("/auth", authRouter);
+router.use("/settings", settingsRouter);
 router.use(healthRouter);
 router.use("/dashboard", dashboardRouter);
 router.use("/shares", sharesRouter);

@@ -178,6 +178,16 @@ const DDL = `
     notes TEXT
   );
 
+  CREATE TABLE IF NOT EXISTS app_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL DEFAULT '',
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+  );
+
+  INSERT INTO nas_users (username, email, password_hash, role, enabled, smb_enabled, nfs_enabled, ftp_enabled)
+  SELECT 'admin', 'admin@localhost', 'hashed_admin', 'admin', TRUE, TRUE, FALSE, FALSE
+  WHERE NOT EXISTS (SELECT 1 FROM nas_users WHERE username = 'admin');
+
   INSERT INTO smb_config (enabled, workgroup, server_name, min_protocol, max_protocol, encryption_mode, guest_enabled, recyclebin_enabled)
   SELECT TRUE, 'WORKGROUP', 'NASSERVER', 'SMB2', 'SMB3', 'desired', FALSE, TRUE
   WHERE NOT EXISTS (SELECT 1 FROM smb_config);

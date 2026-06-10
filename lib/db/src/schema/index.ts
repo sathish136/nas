@@ -8,3 +8,4 @@ export * from "./activity";
 export * from "./network";
 export * from "./logs";
 export * from "./proxmox";
+export * from "./settings";
